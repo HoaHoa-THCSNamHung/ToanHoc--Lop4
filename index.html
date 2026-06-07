@@ -1,0 +1,566 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Game Toán Lớp 4 - Tổng và Hiệu</title>
+  <style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Arial, Helvetica, sans-serif;
+  color: #263238;
+  background:
+    radial-gradient(circle at 16% 18%, rgba(255, 235, 59, 0.55), transparent 22%),
+    radial-gradient(circle at 88% 10%, rgba(0, 188, 212, 0.35), transparent 20%),
+    linear-gradient(135deg, #fff7cf 0%, #e4f7ff 52%, #f4ffe1 100%);
+}
+
+button {
+  font: inherit;
+}
+
+.game-shell {
+  width: min(980px, calc(100% - 28px));
+  margin: 0 auto;
+  padding: 28px 0;
+}
+
+.top-panel,
+.quiz-card,
+.result-card {
+  border: 4px solid #263238;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 8px 8px 0 #263238;
+}
+
+.top-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 22px;
+}
+
+.label {
+  margin: 0 0 6px;
+  color: #00695c;
+  font-size: 0.9rem;
+  font-weight: 800;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+h1,
+h2 {
+  margin: 0;
+  line-height: 1.15;
+}
+
+h1 {
+  font-size: clamp(1.6rem, 3vw, 2.6rem);
+}
+
+h2 {
+  font-size: clamp(1.5rem, 3vw, 2.3rem);
+}
+
+.score-box {
+  display: grid;
+  place-items: center;
+  min-width: 120px;
+  padding: 12px 16px;
+  border: 3px solid #263238;
+  border-radius: 8px;
+  background: #ffdf5d;
+}
+
+.score-box span {
+  font-weight: 700;
+}
+
+.score-box strong {
+  font-size: 1.7rem;
+}
+
+.progress-area {
+  margin: 22px 0;
+}
+
+.progress-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+  font-weight: 800;
+}
+
+.progress-track {
+  height: 18px;
+  overflow: hidden;
+  border: 3px solid #263238;
+  border-radius: 999px;
+  background: #ffffff;
+}
+
+.progress-bar {
+  width: 10%;
+  height: 100%;
+  background: linear-gradient(90deg, #00acc1, #8bc34a, #ffca28);
+  transition: width 0.25s ease;
+}
+
+.quiz-card {
+  padding: 24px;
+}
+
+.story-row {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  gap: 18px;
+  align-items: center;
+}
+
+.mascot {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border: 3px solid #263238;
+  border-radius: 50%;
+  background: #ff7043;
+  color: #ffffff;
+  font-size: 3.1rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.question-text {
+  margin: 0;
+  font-size: clamp(1.08rem, 2vw, 1.35rem);
+  font-weight: 700;
+  line-height: 1.55;
+}
+
+.answers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 24px;
+}
+
+.answer-btn {
+  min-height: 74px;
+  padding: 12px 14px;
+  border: 3px solid #263238;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #263238;
+  cursor: pointer;
+  font-weight: 800;
+  line-height: 1.35;
+  text-align: left;
+  transition: transform 0.12s ease, background 0.12s ease, box-shadow 0.12s ease;
+}
+
+.answer-btn:hover,
+.answer-btn:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 0 #263238;
+  outline: none;
+}
+
+.answer-btn.selected {
+  background: #b2ebf2;
+}
+
+.answer-btn.correct {
+  background: #c8e6c9;
+}
+
+.answer-btn.wrong {
+  background: #ffcdd2;
+}
+
+.answer-letter {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-right: 8px;
+  border: 2px solid #263238;
+  border-radius: 50%;
+  background: #ffdf5d;
+}
+
+.feedback {
+  margin-top: 18px;
+  padding: 16px;
+  border: 3px solid #263238;
+  border-radius: 8px;
+  background: #fff8e1;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.feedback.good {
+  background: #dcf7df;
+}
+
+.feedback.try {
+  background: #ffe5dd;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.primary-btn,
+.secondary-btn {
+  min-height: 48px;
+  padding: 10px 18px;
+  border: 3px solid #263238;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 900;
+  box-shadow: 4px 4px 0 #263238;
+}
+
+.primary-btn {
+  background: #00acc1;
+  color: #ffffff;
+}
+
+.secondary-btn {
+  background: #ffdf5d;
+  color: #263238;
+}
+
+.primary-btn:active,
+.secondary-btn:active {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 #263238;
+}
+
+.result-card {
+  padding: 28px;
+  text-align: center;
+}
+
+.result-card p {
+  font-size: 1.1rem;
+  line-height: 1.5;
+}
+
+.hidden {
+  display: none;
+}
+
+@media (max-width: 650px) {
+  .game-shell {
+    width: min(100% - 18px, 980px);
+    padding: 14px 0;
+  }
+
+  .top-panel {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .score-box {
+    width: 100%;
+  }
+
+  .quiz-card {
+    padding: 16px;
+  }
+
+  .story-row {
+    grid-template-columns: 1fr;
+  }
+
+  .mascot {
+    width: 58px;
+    height: 58px;
+    font-size: 2.25rem;
+  }
+
+  .answers {
+    grid-template-columns: 1fr;
+  }
+
+  .actions {
+    flex-direction: column;
+  }
+
+  .primary-btn,
+  .secondary-btn {
+    width: 100%;
+  }
+}
+
+  </style>
+</head>
+<body>
+  <main class="game-shell">
+    <section class="top-panel">
+      <div>
+        <p class="label">Toán lớp 4</p>
+        <h1>Tìm hai số khi biết tổng và hiệu</h1>
+      </div>
+      <div class="score-box" aria-live="polite">
+        <span>Điểm</span>
+        <strong id="scoreText">0/10</strong>
+      </div>
+    </section>
+
+    <section class="progress-area" aria-label="Tiến trình câu hỏi">
+      <div class="progress-meta">
+        <span id="questionNumber">Câu 1/10</span>
+        <span id="levelText">⭐⭐⭐⭐</span>
+      </div>
+      <div class="progress-track">
+        <div id="progressBar" class="progress-bar"></div>
+      </div>
+    </section>
+
+    <section id="quizCard" class="quiz-card">
+      <div class="story-row">
+        <div class="mascot" aria-hidden="true">+</div>
+        <p id="questionText" class="question-text"></p>
+      </div>
+
+      <div id="answers" class="answers" role="radiogroup" aria-label="Chọn đáp án"></div>
+
+      <div id="feedback" class="feedback hidden" aria-live="polite"></div>
+
+      <div class="actions">
+        <button id="checkBtn" class="primary-btn" type="button">Kiểm tra</button>
+        <button id="nextBtn" class="secondary-btn hidden" type="button">Câu tiếp</button>
+      </div>
+    </section>
+
+    <section id="resultCard" class="result-card hidden">
+      <p class="label">Hoàn thành</p>
+      <h2 id="finalScore"></h2>
+      <p id="finalMessage"></p>
+      <button id="restartBtn" class="primary-btn" type="button">Chơi lại</button>
+    </section>
+  </main>
+
+  <script>
+const questions = [
+  {
+    level: "⭐⭐⭐⭐",
+    text: "Tổng của hai số là 86. Hiệu của hai số là 18. Hai số đó là:",
+    options: ["52 và 34", "54 và 32", "50 và 36", "56 và 30"],
+    answer: 0,
+    hint: "Lấy tổng cộng hiệu: 86 + 18 = 104. Số lớn là 104 : 2 = 52. Số bé là 52 - 18 = 34."
+  },
+  {
+    level: "⭐⭐⭐⭐",
+    text: "Tổng số bi của An và Bình là 120 viên. An nhiều hơn Bình 24 viên. Hỏi mỗi bạn có bao nhiêu viên bi?",
+    options: ["An 72 viên, Bình 48 viên", "An 70 viên, Bình 50 viên", "An 68 viên, Bình 52 viên", "An 74 viên, Bình 46 viên"],
+    answer: 0,
+    hint: "An nhiều hơn nên An là số lớn. Số bi của An là (120 + 24) : 2 = 72. Bình có 72 - 24 = 48 viên."
+  },
+  {
+    level: "⭐⭐⭐⭐",
+    text: "Một lớp có tổng số học sinh nam và nữ là 38 bạn. Số bạn nam nhiều hơn số bạn nữ 4 bạn. Lớp đó có:",
+    options: ["21 nam, 17 nữ", "20 nam, 18 nữ", "22 nam, 16 nữ", "19 nam, 19 nữ"],
+    answer: 0,
+    hint: "Số nam là số lớn. Lấy 38 + 4 = 42, rồi 42 : 2 = 21. Vậy có 21 nam và 17 nữ."
+  },
+  {
+    level: "⭐⭐⭐⭐",
+    text: "Hai thùng có tất cả 96 lít dầu. Thùng thứ nhất nhiều hơn thùng thứ hai 12 lít. Mỗi thùng có:",
+    options: ["54 lít và 42 lít", "52 lít và 44 lít", "56 lít và 40 lít", "50 lít và 46 lít"],
+    answer: 0,
+    hint: "Thùng thứ nhất là số lớn. Số lớn là (96 + 12) : 2 = 54. Số bé là 54 - 12 = 42."
+  },
+  {
+    level: "⭐⭐⭐⭐⭐",
+    text: "Tổng hai số là số tròn chục lớn nhất có hai chữ số. Hiệu hai số là 30. Hai số đó là:",
+    options: ["60 và 30", "65 và 25", "70 và 20", "75 và 15"],
+    answer: 0,
+    hint: "Số tròn chục lớn nhất có hai chữ số là 90. Số lớn là (90 + 30) : 2 = 60. Số bé là 30."
+  },
+  {
+    level: "⭐⭐⭐⭐⭐",
+    text: "Một cửa hàng bán được tổng cộng 248 kg gạo nếp và gạo tẻ. Gạo tẻ nhiều hơn gạo nếp 64 kg. Hỏi mỗi loại có bao nhiêu ki-lô-gam?",
+    options: ["Gạo tẻ 156 kg, gạo nếp 92 kg", "Gạo tẻ 150 kg, gạo nếp 98 kg", "Gạo tẻ 160 kg, gạo nếp 88 kg", "Gạo tẻ 154 kg, gạo nếp 94 kg"],
+    answer: 0,
+    hint: "Gạo tẻ là phần nhiều hơn. Gạo tẻ là (248 + 64) : 2 = 156 kg. Gạo nếp là 156 - 64 = 92 kg."
+  },
+  {
+    level: "⭐⭐⭐⭐⭐",
+    text: "Tổng tuổi của hai anh em là 34 tuổi. Anh hơn em 8 tuổi. Hỏi anh và em mỗi người bao nhiêu tuổi?",
+    options: ["Anh 21 tuổi, em 13 tuổi", "Anh 20 tuổi, em 14 tuổi", "Anh 22 tuổi, em 12 tuổi", "Anh 19 tuổi, em 15 tuổi"],
+    answer: 0,
+    hint: "Anh là số lớn. Tuổi anh là (34 + 8) : 2 = 21. Tuổi em là 21 - 8 = 13."
+  },
+  {
+    level: "⭐⭐⭐⭐⭐",
+    text: "Hai số có tổng bằng 312. Nếu số lớn hơn số bé 48 đơn vị thì hai số đó là:",
+    options: ["180 và 132", "178 và 134", "182 và 130", "176 và 136"],
+    answer: 0,
+    hint: "Muốn tìm số lớn, lấy tổng cộng hiệu rồi chia 2: (312 + 48) : 2 = 180. Số bé là 180 - 48 = 132."
+  },
+  {
+    level: "🏆 Nguyễn Trãi",
+    text: "Một đội trồng cây có hai nhóm. Cả hai nhóm trồng được 456 cây. Nếu nhóm Một trồng thêm 18 cây nữa thì nhóm Một nhiều hơn nhóm Hai 72 cây. Hỏi ban đầu mỗi nhóm trồng được bao nhiêu cây?",
+    options: ["Nhóm Một 255 cây, nhóm Hai 201 cây", "Nhóm Một 264 cây, nhóm Hai 192 cây", "Nhóm Một 246 cây, nhóm Hai 210 cây", "Nhóm Một 237 cây, nhóm Hai 219 cây"],
+    answer: 0,
+    hint: "Khi nhóm Một trồng thêm 18 cây, khoảng hơn là 72 cây. Ban đầu nhóm Một chỉ hơn nhóm Hai 72 - 18 = 54 cây. Số cây nhóm Một là (456 + 54) : 2 = 255."
+  },
+  {
+    level: "🏆 Nguyễn Trãi",
+    text: "Tổng số trang Minh đọc trong hai ngày là 188 trang. Nếu ngày thứ nhất đọc bớt 10 trang thì ngày thứ nhất vẫn nhiều hơn ngày thứ hai 26 trang. Hỏi mỗi ngày Minh đọc bao nhiêu trang?",
+    options: ["Ngày thứ nhất 112 trang, ngày thứ hai 76 trang", "Ngày thứ nhất 107 trang, ngày thứ hai 81 trang", "Ngày thứ nhất 109 trang, ngày thứ hai 79 trang", "Ngày thứ nhất 114 trang, ngày thứ hai 74 trang"],
+    answer: 0,
+    hint: "Sau khi bớt 10 trang, ngày thứ nhất còn hơn 26 trang. Vậy ban đầu ngày thứ nhất hơn ngày thứ hai 26 + 10 = 36 trang. Ngày thứ nhất đọc (188 + 36) : 2 = 112 trang."
+  }
+];
+
+const questionNumber = document.getElementById("questionNumber");
+const levelText = document.getElementById("levelText");
+const progressBar = document.getElementById("progressBar");
+const scoreText = document.getElementById("scoreText");
+const questionText = document.getElementById("questionText");
+const answers = document.getElementById("answers");
+const feedback = document.getElementById("feedback");
+const checkBtn = document.getElementById("checkBtn");
+const nextBtn = document.getElementById("nextBtn");
+const quizCard = document.getElementById("quizCard");
+const resultCard = document.getElementById("resultCard");
+const finalScore = document.getElementById("finalScore");
+const finalMessage = document.getElementById("finalMessage");
+const restartBtn = document.getElementById("restartBtn");
+
+let currentIndex = 0;
+let score = 0;
+let selectedAnswer = null;
+let answered = false;
+
+function renderQuestion() {
+  const item = questions[currentIndex];
+  selectedAnswer = null;
+  answered = false;
+
+  questionNumber.textContent = `Câu ${currentIndex + 1}/10`;
+  levelText.textContent = item.level;
+  progressBar.style.width = `${((currentIndex + 1) / questions.length) * 100}%`;
+  scoreText.textContent = `${score}/10`;
+  questionText.textContent = item.text;
+  feedback.className = "feedback hidden";
+  feedback.textContent = "";
+  checkBtn.classList.remove("hidden");
+  nextBtn.classList.add("hidden");
+  answers.innerHTML = "";
+
+  item.options.forEach((option, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "answer-btn";
+    button.setAttribute("role", "radio");
+    button.setAttribute("aria-checked", "false");
+    button.innerHTML = `<span class="answer-letter">${String.fromCharCode(65 + index)}</span>${option}`;
+    button.addEventListener("click", () => chooseAnswer(index));
+    answers.appendChild(button);
+  });
+}
+
+function chooseAnswer(index) {
+  if (answered) return;
+
+  selectedAnswer = index;
+  [...answers.children].forEach((button, buttonIndex) => {
+    const isSelected = buttonIndex === index;
+    button.classList.toggle("selected", isSelected);
+    button.setAttribute("aria-checked", String(isSelected));
+  });
+}
+
+function checkAnswer() {
+  if (selectedAnswer === null) {
+    feedback.className = "feedback try";
+    feedback.textContent = "Em hãy chọn một đáp án trước nhé.";
+    return;
+  }
+
+  const item = questions[currentIndex];
+  const buttons = [...answers.children];
+  answered = true;
+
+  buttons.forEach((button, index) => {
+    button.disabled = true;
+    if (index === item.answer) button.classList.add("correct");
+    if (index === selectedAnswer && selectedAnswer !== item.answer) button.classList.add("wrong");
+  });
+
+  if (selectedAnswer === item.answer) {
+    score += 1;
+    scoreText.textContent = `${score}/10`;
+    feedback.className = "feedback good";
+    feedback.textContent = "Chính xác! Em làm rất tốt.";
+  } else {
+    feedback.className = "feedback try";
+    feedback.textContent = item.hint;
+  }
+
+  checkBtn.classList.add("hidden");
+  nextBtn.textContent = currentIndex === questions.length - 1 ? "Xem điểm" : "Câu tiếp";
+  nextBtn.classList.remove("hidden");
+}
+
+function goNext() {
+  if (currentIndex < questions.length - 1) {
+    currentIndex += 1;
+    renderQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  quizCard.classList.add("hidden");
+  resultCard.classList.remove("hidden");
+  questionNumber.textContent = "Xong 10/10";
+  levelText.textContent = "Hoàn thành";
+  progressBar.style.width = "100%";
+  finalScore.textContent = `Em đạt ${score}/10 điểm`;
+
+  if (score === 10) {
+    finalMessage.textContent = "Tuyệt vời! Em đã nắm rất chắc cách tìm hai số khi biết tổng và hiệu.";
+  } else if (score >= 7) {
+    finalMessage.textContent = "Rất khá! Em chỉ cần luyện thêm vài câu nâng cao là sẽ chắc hơn.";
+  } else {
+    finalMessage.textContent = "Cố lên! Hãy nhớ: số lớn bằng tổng cộng hiệu rồi chia 2.";
+  }
+}
+
+function restartGame() {
+  currentIndex = 0;
+  score = 0;
+  quizCard.classList.remove("hidden");
+  resultCard.classList.add("hidden");
+  renderQuestion();
+}
+
+checkBtn.addEventListener("click", checkAnswer);
+nextBtn.addEventListener("click", goNext);
+restartBtn.addEventListener("click", restartGame);
+
+renderQuestion();
+
+  </script>
+</body>
+</html>
